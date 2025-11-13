@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Preview: The Power of Sleep & Gemini Tools</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700;900&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --primary-color: #4f46e5; /* Indigo */
+            --accent-color: #10b981;  /* Emerald */
+            --bg-color: #f8fafc;
+        }
+
+        body {
+            font-family: 'Lato', sans-serif;
+            background-color: #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .video-player {
+            width: 100%;
+            max-width: 1000px;
+            background-color: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .video-screen {
+            height: 400px;
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            padding: 30px;
+            color: white;
+            text-align: center;
+            transition: all 0.5s ease-in-out;
+            border-bottom: 2px solid var(--primary-color);
+        }
+
+        /* Dynamic Visuals Container */
+        #visuals-container {
+            transition: opacity 0.3s ease;
+        }
+
+        #visuals-container i {
+            font-size: 80px;
+            color: var(--accent-color);
+            margin-bottom: 20px;
+            filter: drop-shadow(0 0 5px rgba(16, 185, 129, 0.6));
+        }
+
+        #visuals-container .key-graphic {
+            font-family: 'Poppins', sans-serif;
+            font-size: 48px;
+            font-weight: 900;
+            margin-top: 10px;
+            color: var(--primary-color);
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Voice Over Text Display */
+        #vo-text {
+            font-family: 'Poppins', sans-serif;
+            font-size: 24px;
+            font-weight: 400;
+            line-height: 1.4;
+            margin-top: 20px;
+            max-width: 80%;
+        }
+
+        /* Controls */
+        .controls {
+            padding: 20px 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .timeline-bar {
+            width: 100%;
+            height: 10px;
+            background-color: var(--bg-color);
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .timeline-progress {
+            height: 100%;
+            width: 0%;
+            background-color: var(--primary-color);
+            transition: width 0.1s linear;
+        }
+
+        .playback-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .btn-play {
+            padding: 10px 20px;
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn-play:hover {
+            background-color: #059669; /* Darker Emerald */
+        }
+
+        /* Script/Timeline View */
+        .script-view {
+            padding: 30px;
+            background-color: var(--bg-color);
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .script-view h3 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 20px;
+            color: #1e293b;
+            margin-bottom: 15px;
+        }
+
+        #script-timeline div {
+            padding: 10px 15px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            border-left: 5px solid transparent;
+            transition: all 0.2s;
+            cursor: default;
+        }
+
+        #script-timeline div.active {
+            background-color: var(--primary-color);
+            color: white;
+            border-left: 5px solid var(--accent-color);
+            box-shadow: 0 2px 5px rgba(79, 70, 229, 0.3);
+        }
+
+        #script-timeline div.active strong {
+            color: white;
+        }
+
+        #script-timeline div strong {
+            color: var(--primary-color);
+            font-weight: 700;
+        }
+
+        /* Gemini Toolkit Styles */
+        .gemini-toolkit {
+            width: 100%;
+            max-width: 1000px;
+            background-color: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            padding: 30px;
+        }
+
+        .gemini-card {
+            background-color: var(--bg-color);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .llm-button {
+            transition: all 0.2s;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .llm-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .loading-spinner {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top: 4px solid var(--primary-color);
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="video-player">
+    
+    <!-- Video Screen / Visualizer -->
+    <div class="video-screen" id="video-screen">
+        <div id="visuals-container">
+            <i class="fa-solid fa-play-circle text-white" style="font-size: 100px;"></i>
+        </div>
+        <div id="vo-text">Press Play to Preview the Video Script</div>
+    </div>
+    
+    <!-- Controls -->
+    <div class="controls">
+        <div class="timeline-bar">
+            <div class="timeline-progress" id="timeline-progress"></div>
+        </div>
+        <div class="playback-info">
+            <span id="current-time">0:00</span>
+            <button class="btn-play" id="play-button"><i class="fa-solid fa-play mr-2"></i>Play Preview</button>
+            <span id="total-time">1:10</span>
+        </div>
+    </div>
+
+    <!-- Script / Timeline Tracker -->
+    <div class="script-view">
+        <h3>Script Timeline</h3>
+        <div id="script-timeline">
+            <!-- Script segments will be populated here -->
+        </div>
+    </div>
+
+</div>
+
+<!-- Gemini Toolkit -->
+<div class="gemini-toolkit">
+    <h2 class="text-2xl font-bold text-gray-800 font-poppins mb-4">Gemini Toolkit for Mind Mastery</h2>
+    <p class="text-gray-600 mb-6">Use these AI-powered tools to translate the video's concepts into action.</p>
+
+    <!-- 1. Sleep Habit Analyst -->
+    <div class="gemini-card">
+        <h3 class="text-xl font-semibold text-gray-800 mb-3"><i class="fa-solid fa-brain text-indigo-500 mr-2"></i> 1. Sleep Habit Analyst</h3>
+        <p class="text-sm text-gray-500 mb-3">Describe one bad habit or challenge preventing you from getting quality sleep (e.g., "I scroll through social media until 1 AM").</p>
+        
+        <textarea id="sleep-habit-input" rows="3" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 mb-4" placeholder="My current sleep hurdle is..."></textarea>
+        
+        <button id="analyze-habit-btn" class="llm-button bg-indigo-500 hover:bg-indigo-600 text-white font-bold py-2 px-4 rounded-lg flex items-center justify-center w-full">
+            <span id="analyze-habit-loading" class="hidden loading-spinner mr-2"></span>
+            ✨ Generate Sleep Habit Plan
+        </button>
+        
+        <div id="habit-output" class="mt-4 p-3 bg-white border border-indigo-200 rounded-lg hidden">
+            <p class="font-semibold text-indigo-700 mb-2">Personalized Plan:</p>
+            <p class="text-gray-700" id="habit-text"></p>
+        </div>
+    </div>
+
+    <!-- 2. Calming Voice Generator (TTS) -->
+    <div class="gemini-card">
+        <h3 class="text-xl font-semibold text-gray-800 mb-3"><i class="fa-solid fa-volume-high text-indigo-500 mr-2"></i> 2. Calming Voice Generator</h3>
+        <p class="text-sm text-gray-500 mb-3">Generate a short, guided phrase to help you center your thoughts right now. Listen, close your eyes, and breathe.</p>
+        
+        <button id="generate-audio-btn" class="llm-button bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-2 px-4 rounded-lg flex items-center justify-center w-full">
+            <span id="audio-loading" class="hidden loading-spinner mr-2"></span>
+            ✨ Generate Calming Audio
+        </button>
+
+        <div id="audio-player-container" class="mt-4 hidden">
+            <audio controls id="audio-player" class="w-full"></audio>
+        </div>
+        <div id="audio-error" class="text-red-500 text-sm mt-2 hidden"></div>
+    </div>
+</div>
+
+<script>
+    // --- API Key Placeholder ---
+    // IMPORTANT: You must get your own API key from Google AI Studio (https://aistudio.google.com/app/apikey)
+    // and paste it here.
+    const apiKey = "PASTE_YOUR_GEMINI_API_KEY_HERE"; 
+    // ---------------------------------
+
+    const steps = [
+        { time: 0, duration: 7, vo: "You hustle. You grind. You burn the midnight oil, thinking you're getting ahead. But what if the secret to peak performance isn't *more* time awake?", visual: { icon: 'fa-solid fa-mug-hot', text: 'The Grind' }, background: '#374151' },
+        { time: 7, duration: 11, vo: "The truth is, sleep isn't passive rest. It's your body's most active and critical maintenance cycle. It’s when your brain switches from reception mode to **repair mode**.", visual: { icon: 'fa-solid fa-brain', text: 'REPAIR MODE' }, background: '#111827' },
+        { time: 18, duration: 12, vo: "While you’re sleeping, your glymphatic system kicks in. Think of it as a nightly cleanup crew, literally flushing out metabolic waste and toxins that accumulate during the day. Fail to clear them, and you get brain fog.", visual: { icon: 'fa-solid fa-broom', text: 'TOXIN CLEARING' }, background: '#1c3e5a' },
+        { time: 30, duration: 15, vo: "More importantly, sleep is where learning happens. It’s when your brain takes the messy, short-term data from your day and consolidates it into stable, long-term memory structures. You don't just *save* the information, you **pave the neural pathway** for faster recall.", visual: { icon: 'fa-solid fa-route', text: 'MEMORY CONSOLIDATION' }, background: '#254e58' },
+        { time: 45, duration: 10, vo: "This isn't a luxury. It’s the ultimate performance enhancement tool. Consistent, quality sleep gives you back focus, improves decision-making, and dramatically reduces stress and irritability.", visual: { icon: 'fa-solid fa-up-right-and-down-left-from-center', text: 'Ultimate Performance' }, background: '#4a4e69' },
+        { time: 55, duration: 10, vo: "Ready to unlock your peak mental state? Stop treating sleep like an obstacle, and start treating it like the **foundation of your success**. Aim for that 7 to 9-hour zone tonight.", visual: { icon: 'fa-solid fa-bed', text: '7-9 Hours: The Peak Performance Zone' }, background: '#6d28d9' },
+        { time: 65, duration: 5, vo: "Fuel your mind. Master your life.", visual: { icon: 'fa-solid fa-rocket', text: 'MIND MASTERY' }, background: '#4f46e5' }
+    ];
+
+    const totalDuration = steps.reduce((sum, step) => sum + step.duration, 0);
+
+    let currentTime = 0;
+    let isPlaying = false;
+    let animationFrameId = null;
+    let startTime = null;
+
+    const voTextEl = document.getElementById('vo-text');
+    const visualsContainer = document.getElementById('visuals-container');
+    const timelineProgress = document.getElementById('timeline-progress');
+    const currentTimeEl = document.getElementById('current-time');
+    const videoScreen = document.getElementById('video-screen');
+    const playButton = document.getElementById('play-button');
+    const scriptTimeline = document.getElementById('script-timeline');
+    
+    // Gemini API elements
+    const analyzeHabitBtn = document.getElementById('analyze-habit-btn');
+    const sleepHabitInput = document.getElementById('sleep-habit-input');
+    const habitOutput = document.getElementById('habit-output');
+    const habitText = document.getElementById('habit-text');
+    const analyzeHabitLoading = document.getElementById('analyze-habit-loading');
+
+    const generateAudioBtn = document.getElementById('generate-audio-btn');
+    const audioPlayerContainer = document.getElementById('audio-player-container');
+    const audioPlayer = document.getElementById('audio-player');
+    const audioLoading = document.getElementById('audio-loading');
+    const audioError = document.getElementById('audio-error');
+    
+    document.getElementById('total-time').textContent = formatTime(totalDuration);
+
+    function formatTime(seconds) {
+        const min = Math.floor(seconds / 60);
+        const sec = Math.floor(seconds % 60);
+        return `${min}:${sec < 10 ? '0' : ''}${sec}`;
+    }
+
+    function updateVisuals(step) {
+        visualsContainer.innerHTML = `
+            <i class="${step.visual.icon}"></i>
+            <div classKA-f2-spin class="key-graphic text-white" style="color: ${step.visual.text.includes('7-9') ? 'var(--accent-color)' : 'white'};">${step.visual.text}</div>
+        `;
+        voTextEl.innerHTML = step.vo;
+        videoScreen.style.backgroundColor = step.background;
+
+        // Update script highlight
+        document.querySelectorAll('#script-timeline > div').forEach((el, index) => {
+            el.classList.toggle('active', index === steps.indexOf(step));
+        });
+    }
+
+    function resetPlayer() {
+        currentTime = 0;
+        timelineProgress.style.width = '0%';
+        currentTimeEl.textContent = formatTime(0);
+        
+        // Reset to initial state
+        videoScreen.style.backgroundColor = '#374151';
+        visualsContainer.innerHTML = '<i class="fa-solid fa-play-circle text-white" style="font-size: 100px;"></i>';
+        voTextEl.innerHTML = 'Press Play to Preview the Video Script';
+        
+        // Clear highlights
+        document.querySelectorAll('#script-timeline > div').forEach(el => el.classList.remove('active'));
+    }
+
+    function initScriptTimeline() {
+        scriptTimeline.innerHTML = steps.map((step, index) => `
+            <div id="step-${index}">
+                <strong>[${formatTime(step.time)}]</strong> ${step.vo.split('.')[0]}.
+            </div>
+        `).join('');
+    }
+
+    function animate(timestamp) {
+        if (!isPlaying) {
+            return;
+        }
+
+        if (startTime === null) {
+            startTime = timestamp;
+        }
+
+        const elapsed = (timestamp - startTime) / 1000;
+        currentTime = Math.min(elapsed, totalDuration);
+
+        // Update progress bar
+        const percentage = (currentTime / totalDuration) * 100;
+        timelineProgress.style.width = `${percentage}%`;
+        currentTimeEl.textContent = formatTime(currentTime);
+
+        // Check for scene change
+        const currentStep = steps.find(step => currentTime >= step.time && currentTime < step.time + step.duration);
+        
+        if (currentStep) {
+            updateVisuals(currentStep);
+        }
+
+        if (currentTime >= totalDuration) {
+            stopPlayback();
+            resetPlayer();
+            // Show final frame message
+            videoScreen.style.backgroundColor = 'var(--primary-color)';
+            visualsContainer.innerHTML = '<i class="fa-solid fa-check-circle text-white" style="font-size: 100px;"></i>';
+            voTextEl.innerHTML = 'Preview Complete!';
+        } else {
+            animationFrameId = requestAnimationFrame(animate);
+        }
+    }
+
+    function startPlayback() {
+        if (currentTime >= totalDuration) {
+            resetPlayer();
+        }
+        isPlaying = true;
+        startTime = performance.now() - (currentTime * 1000); // Adjust start time for seeking
+        playButton.innerHTML = '<i class="fa-solid fa-pause mr-2"></i>Pause Preview';
+        animationFrameId = requestAnimationFrame(animate);
+    }
+
+    function pausePlayback() {
+        isPlaying = false;
+        playButton.innerHTML = '<i class="fa-solid fa-play mr-2"></i>Resume Preview';
+        cancelAnimationFrame(animationFrameId);
+    }
+
+    function stopPlayback() {
+        isPlaying = false;
+        playButton.innerHTML = '<i class="fa-solid fa-play mr-2"></i>Play Preview';
+        cancelAnimationFrame(animationFrameId);
+        startTime = null;
+    }
+
+    playButton.addEventListener('click', () => {
+        if (isPlaying) {
+            pausePlayback();
+        } else {
+            startPlayback();
+        }
+    });
+
+    // --- GEMINI API INTEGRATION ---
+
+    function checkApiKey() {
+        if (!apiKey || apiKey === "PASTE_YOUR_GEMINI_API_KEY_HERE") {
+            alert("Error: Please paste your Gemini API Key into the 'apiKey' variable in the HTML script.");
+            return false;
+        }
+        return true;
+    }
+
+    /** LLM Text Generation for Habit Analysis */
+    async function generateSleepPlan() {
+        if (!checkApiKey()) return;
+
+        const userHabit = sleepHabitInput.value;
+        if (!userHabit) {
+            alert("Please describe your sleep hurdle first.");
+            return;
+        }
+
+        analyzeHabitBtn.disabled = true;
+        analyzeHabitLoading.classList.remove('hidden');
+        habitOutput.classList.add('hidden');
+
+        const systemInstruction = "You are a concise, empathetic sleep coach. The user will state a sleep problem. Respond with ONE single, actionable tip and a 2-step 'wind-down' routine. Be encouraging. Do not use markdown (like * or #). Keep the entire response under 70 words.";
+        
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+
+        try {
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    contents: [{ role: "user", parts: [{ text: userHabit }] }],
+                    systemInstruction: { parts: [{ text: systemInstruction }] }
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            const data = await response.json();
+            const plan = data.candidates[0].content.parts[0].text;
+            
+            habitText.innerText = plan;
+            habitOutput.classList.remove('hidden');
+
+        } catch (error) {
+            console.error('Error generating sleep plan:', error);
+            habitText.innerText = 'Sorry, an error occurred. Please try again.';
+            habitOutput.classList.remove('hidden');
+        } finally {
+            analyzeHabitBtn.disabled = false;
+            analyzeHabitLoading.classList.add('hidden');
+        }
+    }
+
+    analyzeHabitBtn.addEventListener('click', generateSleepPlan);
+
+    /** TTS Generation for Calming Audio */
+    async function generateCalmingAudio() {
+        if (!checkApiKey()) return;
+
+        generateAudioBtn.disabled = true;
+        audioLoading.classList.remove('hidden');
+        audioError.classList.add('hidden');
+        audioPlayerContainer.classList.add('hidden');
+
+        const textToSpeak = "Breathe in deeply... and as you exhale, feel your thoughts soften and slow down. Be present in this moment of calm.";
+        const url = `https://texttospeech.googleapis.com/v1/text:synthesize?key=${apiKey}`;
+
+        try {
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    input: { text: textToSpeak },
+                    voice: { languageCode: 'en-US', name: 'en-US-Wavenet-D', ssmlGender: 'FEMALE' },
+                    audioConfig: { audioEncoding: 'MP3' }
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+
+            const data = await response.json();
+            const audioContent = data.audioContent;
+            
+            audioPlayer.src = `data:audio/mp3;base64,${audioContent}`;
+            audioPlayer.load();
+            audioPlayerContainer.classList.remove('hidden');
+            audioPlayer.play();
+
+        } catch (error) {
+            console.error('Error generating audio:', error);
+            audioError.innerText = 'Sorry, an error occurred while generating audio. (Ensure the Text-to-Speech API is enabled for your key).';
+            audioError.classList.remove('hidden');
+        } finally {
+            generateAudioBtn.disabled = false;
+            audioLoading.classList.add('hidden');
+        }
+    }
+
+    generateAudioBtn.addEventListener('click', generateCalmingAudio);
+
+    // Initialize the timeline and player
+    initScriptTimeline();
+    resetPlayer();
+
+</script>
+
+</body>
+</html>
